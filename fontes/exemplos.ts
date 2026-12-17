@@ -22,12 +22,13 @@ export const instrucoes: ExemploInterface = {
 \\
 \\ Cada documento aberto aparece como uma aba na parte de baixo da tela.
 \\ Experimente executar este documento agora.
+\\
+\\ A rotina "execute o programa" é o ponto de partida: ela é executada
+\\ automaticamente, sem que seja preciso chamá-la.
 
 Rotina para que se execute o programa:
   Escreva "Olá! Eu sou o Português Puro.".
   Escreva "Abra o menu E para ver mais exemplos.".
-
-Execute o programa.
 `,
 };
 
@@ -37,8 +38,6 @@ export const exemplos: ExemploInterface[] = [
         nome: 'Olá Mundo',
         codigo: `Rotina para que se execute o programa:
   Escreva "Olá, mundo!".
-
-Execute o programa.
 `,
     },
     {
@@ -56,9 +55,9 @@ Uma contagem é um número.
 Rotina para que se execute o programa:
   Atribua 3 para uma contagem.
   Adicione 4 à contagem.
-  Escreva "A contagem é " junto com a contagem junto com ".".
-
-Execute o programa.
+  \\ "Junto com" só junta textos: a contagem é convertida para uma string antes.
+  Converta a contagem para uma string denominada total.
+  Escreva "A contagem é " junto com o total junto com ".".
 `,
     },
     {
@@ -76,11 +75,13 @@ Rotina para que se calcule o fatorial de um número:
   Reitere.
 
 Rotina para que se execute o programa:
-  Atribua 5 para um número denominado n.
-  Calcule o fatorial do n.
-  Escreva "O fatorial de " junto com o n junto com " é igual a " junto com o fatorial junto com ".".
-
-Execute o programa.
+  Atribua 5 para um número denominado número.
+  \\ "Desse número" é "de o número". "Do", "da", "dos" e "das" fazem parte de nomes,
+  \\ como em "botão do mouse", e não introduzem argumentos.
+  Calcule o fatorial desse número.
+  Converta o número para uma string denominada valor.
+  Converta o fatorial para uma string denominada resultado.
+  Escreva "O fatorial de " junto com o valor junto com " é igual a " junto com o resultado junto com ".".
 `,
     },
     {
@@ -90,8 +91,6 @@ Execute o programa.
   Capitalize a frase.
   Escreva a frase.
   Escreva "linha um" junto com a quebra de linha junto com "linha dois".
-
-Execute o programa.
 `,
     },
 ];
