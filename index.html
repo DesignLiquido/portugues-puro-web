@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Português Puro por Design Líquido - Editor Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Short+Stack&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./estilos.css" />
+  <script defer src="./index.js"></script>
+</head>
+
+<body>
+  <header id="barra-superior">
+    <div id="barra-menus"></div>
+    <div id="estado" aria-live="polite"></div>
+  </header>
+
+  <div id="menu-suspenso" role="menu" hidden></div>
+
+  <main id="area-trabalho">
+    <textarea id="editor" spellcheck="false" autocomplete="off" aria-label="Editor de código"></textarea>
+    <section id="painel-saida" hidden>
+      <div id="saida" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <nav id="abas"></nav>
+
+  <input id="seletor-arquivo" type="file" accept=".pop,.txt,text/plain" hidden />
+</body>
+
+</html>
