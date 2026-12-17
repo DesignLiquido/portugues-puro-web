@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Não usamos o arquivo lock do NPM
+package-lock.json
+
+# Claude
+.claude/
+CLAUDE.md

@@ -1,0 +1,49 @@
+{
+    "name": "portugues-puro-web",
+    "description": "Demonstração do Português Puro funcional em qualquer navegador de internet.",
+    "private": true,
+    "scripts": {
+        "copiar-arquivos": "yarn copy-files-from-to --force",
+        "empacotar": "yarn del-cli ./dist && yarn verificar-tipos && yarn gerar-web && yarn copiar-arquivos",
+        "gerar-web": "yarn esbuild fontes/index.ts fontes/trabalhador.ts --bundle --platform=browser --target=es2020 --sourcemap --outdir=dist",
+        "gerar-web:tempo-real": "yarn gerar-web --watch",
+        "verificar-tipos": "yarn tsc --noEmit",
+        "publicar": "yarn empacotar && yarn gh-pages -d dist",
+        "servir": "yarn http-server -o ./dist -c-1",
+        "testar": "yarn empacotar && yarn servir",
+        "testes-unitarios": "jest"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/DesignLiquido/portugues-puro-web.git"
+    },
+    "author": "Leonel Sanches da Silva",
+    "license": "MIT",
+    "devDependencies": {
+        "@types/jest": "^29.5.4",
+        "copy-files-from-to": "^3.12.0",
+        "del-cli": "^6.0.0",
+        "esbuild": "^0.25.0",
+        "gh-pages": "^6.3.0",
+        "http-server": "^14.1.1",
+        "jest": "^29.6.4",
+        "ts-jest": "^29.4.9",
+        "typescript": "^6.0.3"
+    },
+    "dependencies": {
+        "@designliquido/portugues-puro": "^0.0.1"
+    },
+    "copyFiles": [
+        {
+            "from": "index.html",
+            "to": "dist/index.html"
+        },
+        {
+            "from": "estilos/estilos.css",
+            "to": "dist/estilos.css"
+        }
+    ],
+    "copyFilesSettings": {
+        "whenFileExists": "overwrite"
+    }
+}

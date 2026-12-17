@@ -1,0 +1,244 @@
+/*
+ * Tela inspirada no CAL-4700 e no PAL-1000: fundo cinza, letra manuscrita,
+ * uma fileira de botões de A a Z no alto e abas de documentos embaixo.
+ * As cores vêm de variáveis definidas pela paleta escolhida (botão "*").
+ */
+:root {
+  --fundo: #dedede;
+  --superficie: #ffffff;
+  --texto: #1a1a1a;
+  --borda: #1a1a1a;
+  --destaque: #bcd4f0;
+  --erro: #b3261e;
+  --fonte: 'Short Stack', 'Comic Sans MS', 'Comic Neue', cursive;
+  --tamanho-fonte: 15px;
+  --altura-abas: 32px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: var(--tamanho-fonte);
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Barra superior: botões de letra + barra de estado. */
+
+#barra-superior {
+  display: flex;
+  gap: 0;
+  padding: 24px 24px 12px;
+}
+
+#barra-menus {
+  display: flex;
+}
+
+.botao-letra {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+  cursor: pointer;
+}
+
+.botao-letra.vazio {
+  cursor: default;
+}
+
+.botao-letra:not(.vazio):hover,
+.botao-letra.aberto {
+  background: var(--destaque);
+}
+
+#estado {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Menu suspenso de cada letra. */
+
+#menu-suspenso {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  padding: 4px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+  box-shadow: 2px 2px 0 var(--borda);
+}
+
+#menu-suspenso[hidden] {
+  display: none;
+}
+
+.item-menu {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item-menu:hover,
+.item-menu:focus-visible {
+  background: var(--destaque);
+  outline: none;
+}
+
+.item-menu .atalho {
+  opacity: 0.6;
+}
+
+/* Área de trabalho: editor + painel de saída. */
+
+#area-trabalho {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 24px 8px;
+  gap: 8px;
+}
+
+#editor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 4px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+}
+
+#editor::selection {
+  background: var(--destaque);
+}
+
+#painel-saida {
+  flex: 0 0 30%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+}
+
+#painel-saida[hidden] {
+  display: none;
+}
+
+#painel-saida.executando {
+  border-style: dashed;
+}
+
+#saida {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+#saida .erro {
+  color: var(--erro);
+}
+
+#saida .erro.com-linha {
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+#saida .aviso {
+  opacity: 0.6;
+}
+
+/* Abas dos documentos abertos, na parte de baixo. */
+
+#abas {
+  display: flex;
+  height: var(--altura-abas);
+  border-top: 1px solid var(--borda);
+}
+
+.aba {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--borda);
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Os "dentes" no pé de cada divisória, como no original. */
+.aba::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: 0;
+  border: 5px solid transparent;
+  border-bottom-color: var(--borda);
+}
+
+.aba:disabled {
+  cursor: default;
+}
+
+.aba.ativa {
+  background: var(--fundo);
+  margin-top: -1px;
+  border-top: 1px solid var(--fundo);
+}
+
+.aba:not(.ativa):not(:disabled):hover {
+  background: var(--destaque);
+}
