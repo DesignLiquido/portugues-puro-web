@@ -19,12 +19,13 @@
 \\
 \\ Cada documento aberto aparece como uma aba na parte de baixo da tela.
 \\ Experimente executar este documento agora.
+\\
+\\ A rotina "execute o programa" \xE9 o ponto de partida: ela \xE9 executada
+\\ automaticamente, sem que seja preciso cham\xE1-la.
 
 Rotina para que se execute o programa:
   Escreva "Ol\xE1! Eu sou o Portugu\xEAs Puro.".
   Escreva "Abra o menu E para ver mais exemplos.".
-
-Execute o programa.
 `
   };
   var exemplos = [
@@ -32,8 +33,6 @@ Execute o programa.
       nome: "Ol\xE1 Mundo",
       codigo: `Rotina para que se execute o programa:
   Escreva "Ol\xE1, mundo!".
-
-Execute o programa.
 `
     },
     {
@@ -51,9 +50,9 @@ Uma contagem \xE9 um n\xFAmero.
 Rotina para que se execute o programa:
   Atribua 3 para uma contagem.
   Adicione 4 \xE0 contagem.
-  Escreva "A contagem \xE9 " junto com a contagem junto com ".".
-
-Execute o programa.
+  \\ "Junto com" s\xF3 junta textos: a contagem \xE9 convertida para uma string antes.
+  Converta a contagem para uma string denominada total.
+  Escreva "A contagem \xE9 " junto com o total junto com ".".
 `
     },
     {
@@ -71,11 +70,13 @@ Rotina para que se calcule o fatorial de um n\xFAmero:
   Reitere.
 
 Rotina para que se execute o programa:
-  Atribua 5 para um n\xFAmero denominado n.
-  Calcule o fatorial do n.
-  Escreva "O fatorial de " junto com o n junto com " \xE9 igual a " junto com o fatorial junto com ".".
-
-Execute o programa.
+  Atribua 5 para um n\xFAmero denominado n\xFAmero.
+  \\ "Desse n\xFAmero" \xE9 "de o n\xFAmero". "Do", "da", "dos" e "das" fazem parte de nomes,
+  \\ como em "bot\xE3o do mouse", e n\xE3o introduzem argumentos.
+  Calcule o fatorial desse n\xFAmero.
+  Converta o n\xFAmero para uma string denominada valor.
+  Converta o fatorial para uma string denominada resultado.
+  Escreva "O fatorial de " junto com o valor junto com " \xE9 igual a " junto com o resultado junto com ".".
 `
     },
     {
@@ -85,8 +86,6 @@ Execute o programa.
   Capitalize a frase.
   Escreva a frase.
   Escreva "linha um" junto com a quebra de linha junto com "linha dois".
-
-Execute o programa.
 `
     }
   ];

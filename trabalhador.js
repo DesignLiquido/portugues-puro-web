@@ -1173,6 +1173,7 @@
           this.ehCallback = false;
           this.fimCabecalhos = -1;
           this.empregos = [];
+          this.ePrincipal = false;
         }
         async aceitar(visitante) {
           return await visitante.visitarDeclaracaoRotina(this);
@@ -2316,10 +2317,6 @@
         "\xE0": ["a", "a"],
         aos: ["a", "os"],
         "\xE0s": ["a", "as"],
-        do: ["de", "o"],
-        da: ["de", "a"],
-        dos: ["de", "os"],
-        das: ["de", "as"],
         no: ["em", "o"],
         na: ["em", "a"],
         nos: ["em", "os"],
@@ -2398,6 +2395,7 @@
           this.catalogoRotinas = new catalogo_rotinas_1.CatalogoRotinas(normalizarPalavra);
           this.rotinasPorInicio = /* @__PURE__ */ new Map();
           this.rotinaAtual = null;
+          this.rotinaPrincipal = null;
           this.palavrasDeParada = /* @__PURE__ */ new Set();
           this.tiposConhecidos = /* @__PURE__ */ new Set();
           this.formasDeUnidades = /* @__PURE__ */ new Set();
@@ -2446,6 +2444,12 @@
         verificarTipoSimboloAtualEUmDe(tipos) {
           return tipos.some((tipo) => this.verificarTipoSimboloAtual(tipo));
         }
+        /**
+         * Verifica se o tipo do símbolo atual é igual a algum dos tipos passados como argumento.
+         * Se for, avança o ponteiro de leitura.
+         * @param argumentos Os tipos de símbolos aceitos.
+         * @returns Verdadeiro se o símbolo atual for de algum dos tipos.
+         */
         verificarSeSimboloAtualEIgualA(...argumentos) {
           for (let i = 0; i < argumentos.length; i++) {
             const tipoAtual = argumentos[i];
@@ -2456,16 +2460,33 @@
           }
           return false;
         }
+        /**
+         * Avança o ponteiro de leitura e devolve o símbolo anterior.
+         * @returns O símbolo em que o ponteiro estava.
+         */
         avancarEDevolverAnterior() {
           if (this.atual < this.simbolos.length)
             this.atual += 1;
           return this.simbolos[this.atual - 1];
         }
+        /**
+         * Verifica se o tipo do símbolo atual é igual ao tipo passado como argumento.
+         * Se for, avança o ponteiro de leitura; se não for, lança um erro.
+         * @param tipo O tipo de símbolo esperado.
+         * @param mensagemDeErro A mensagem do erro, se o símbolo atual não for do tipo.
+         * @returns O símbolo consumido.
+         */
         consumir(tipo, mensagemDeErro) {
           if (this.verificarTipoSimboloAtual(tipo))
             return this.avancarEDevolverAnterior();
           throw this.erro(this.simboloAtual(), mensagemDeErro);
         }
+        /**
+         * Como `consumir`, mas aceita qualquer um dos tipos passados como argumento.
+         * @param tipos Os tipos de símbolos aceitos.
+         * @param mensagemDeErro A mensagem do erro, se o símbolo atual não for de nenhum dos tipos.
+         * @returns O símbolo consumido.
+         */
         consumirUmDe(tipos, mensagemDeErro) {
           for (const tipo of tipos) {
             if (this.verificarTipoSimboloAtual(tipo))
@@ -3531,6 +3552,7 @@
           this.cabecalhos = [];
           this.catalogoRotinas.limpar();
           this.rotinasPorInicio = /* @__PURE__ */ new Map();
+          this.rotinaPrincipal = null;
           let indice = 0;
           while (indice < this.simbolos.length) {
             if (!this.tamanhoInicioCabecalho(indice)) {
@@ -3560,6 +3582,10 @@
               continue;
             }
             rotina.fimCabecalhos = this.atual;
+            if (!rotina.eFuncao && rotina.cabecalhos.some((cabecalho) => this.eCabecalhoPrincipal(cabecalho))) {
+              rotina.ePrincipal = true;
+              this.rotinaPrincipal = rotina;
+            }
             this.catalogoRotinas.registrarRotina(rotina);
             this.cabecalhos.push(...rotina.cabecalhos);
             this.rotinasPorInicio.set(indice, rotina);
@@ -3568,7 +3594,35 @@
           this.atual = 0;
         }
         /**
-         * Uma definição de rotina: cabeçalhos e o corpo indentado logo abaixo.
+         * Verifica se o cabeçalho é o da rotina principal: "Rotina para que se execute o programa:".
+         * @param cabecalho O cabeçalho a verificar.
+         * @returns Verdadeiro se o cabeçalho for "execute o programa", sem parâmetros.
+         */
+        eCabecalhoPrincipal(cabecalho) {
+          const palavras = cabecalho.unidades.map((unidade) => unidade.tipo === "palavra" ? normalizarPalavra(unidade.lexema.toLowerCase()) : "");
+          return palavras.join(" ") === "execute o programa";
+        }
+        /**
+         * Verifica se o corpo de uma rotina termina no símbolo do índice.
+         *
+         * Sem rotina principal, o corpo é formado pelas linhas indentadas logo abaixo do cabeçalho.
+         * Com ela, como no compilador original, a indentação não importa: o corpo vai até o próximo
+         * cabeçalho de rotina, definição de tipo ("Uma contagem é um número.") ou variável global
+         * ("O fatorial é um número.").
+         * @param indice O índice do símbolo que inicia a próxima declaração.
+         * @returns Verdadeiro se o símbolo não faz mais parte do corpo.
+         */
+        fimDoCorpoDaRotina(indice) {
+          const simbolo = this.simbolos[indice];
+          if (simbolo === void 0 || this.tamanhoInicioCabecalho(indice))
+            return true;
+          if (!this.rotinaPrincipal)
+            return simbolo.coluna === 0;
+          return simbolo.tipo === tipos_de_simbolos_1.default.ARTIGOS_DEFINIDOS || simbolo.tipo === tipos_de_simbolos_1.default.ARTIGOS_INDEFINIDOS;
+        }
+        /**
+         * Uma definição de rotina: cabeçalhos e o corpo logo abaixo.
+         * Veja `fimDoCorpoDaRotina` para onde o corpo termina.
          */
         declaracaoRotina() {
           const inicio = this.simboloAtual();
@@ -3581,11 +3635,15 @@
           this.atual = rotina.fimCabecalhos;
           this.rotinaAtual = rotina;
           try {
-            for (let simbolo = this.simboloAtual(); simbolo !== void 0 && simbolo.coluna > 0 && !this.tamanhoInicioCabecalho(this.atual); simbolo = this.simboloAtual()) {
+            for (let simbolo = this.simboloAtual(); !this.fimDoCorpoDaRotina(this.atual); simbolo = this.simboloAtual()) {
               if (simbolo.tipo === tipos_de_simbolos_1.default.ARTIGOS_INDEFINIDOS) {
                 throw this.erro(simbolo, `Defini\xE7\xF5es de tipos n\xE3o podem ficar dentro de rotinas.`);
               }
-              rotina.corpo.push(this.resolverDeclaracao());
+              const declaracao = this.resolverDeclaracao();
+              if (rotina.ePrincipal && declaracao instanceof chamada_1.Chamada && declaracao.candidatos.some((candidato) => candidato.cabecalho.rotina === rotina)) {
+                throw this.erro(simbolo, `A rotina "execute o programa" \xE9 executada automaticamente e n\xE3o deve ser chamada. Como no compilador original, uma rotina s\xF3 termina no pr\xF3ximo cabe\xE7alho de rotina, defini\xE7\xE3o de tipo ou vari\xE1vel global, e n\xE3o no fim da indenta\xE7\xE3o: aqui, "Execute o programa." faria parte da pr\xF3pria rotina, chamando-a sem fim. Remova esta linha.`);
+              }
+              rotina.corpo.push(declaracao);
             }
           } finally {
             this.rotinaAtual = null;
@@ -4424,12 +4482,28 @@
         /**
          * Avança pelo menos um símbolo e depois até o próximo símbolo da coluna 0,
          * onde começa a próxima declaração de alto nível, ou até um cabeçalho de rotina.
+         * Com a rotina principal, como os corpos não terminam na indentação, avança até o próximo
+         * cabeçalho, definição de tipo ou variável global no início de uma linha.
          */
         sincronizar() {
           this.atual++;
-          while (this.atual < this.simbolos.length && this.simbolos[this.atual].coluna !== 0 && !this.tamanhoInicioCabecalho(this.atual)) {
+          while (this.atual < this.simbolos.length && !this.inicioDeDeclaracaoDeAltoNivel(this.atual)) {
             this.atual++;
           }
+        }
+        /**
+         * Verifica se uma declaração de alto nível pode começar no símbolo do índice.
+         * @param indice O índice do símbolo.
+         * @returns Verdadeiro se o símbolo inicia um cabeçalho ou, sem rotina principal, está na coluna 0;
+         * com ela, se inicia uma definição de tipo ou variável global na coluna 0.
+         */
+        inicioDeDeclaracaoDeAltoNivel(indice) {
+          const simbolo = this.simbolos[indice];
+          if (this.tamanhoInicioCabecalho(indice))
+            return true;
+          if (simbolo.coluna !== 0)
+            return false;
+          return !this.rotinaPrincipal || simbolo.tipo === tipos_de_simbolos_1.default.ARTIGOS_DEFINIDOS || simbolo.tipo === tipos_de_simbolos_1.default.ARTIGOS_INDEFINIDOS;
         }
         analisarSimbolos(simbolos) {
           this.erros = [];
@@ -5378,12 +5452,14 @@
       var unario_1 = require_unario();
       var fracao_literal_1 = require_fracao_literal();
       var axioma_1 = require_axioma();
+      var chamada_1 = require_chamada();
       var controle_fluxo_1 = require_controle_fluxo();
       var decodifique_1 = require_decodifique();
       var funcoes_externas_1 = require_funcoes_externas();
       var global_1 = require_global();
       var caracteres_nomeados_1 = require_caracteres_nomeados();
       var estrutura_1 = require_estrutura();
+      var rotina_1 = require_rotina();
       var se_1 = require_se();
       var erro_em_tempo_de_execucao_1 = require_erro_em_tempo_de_execucao();
       var espaco_variaveis_1 = require_espaco_variaveis();
@@ -5409,6 +5485,7 @@
           this.repeticoesExecutadas = 0;
           this.limiteChamadasAninhadas = 1e3;
           this.chamadasAninhadas = 0;
+          this.rotinasDoPrograma = [];
           this.funcoesExternas = (0, funcoes_externas_1.funcoesExternasPadrao)();
           this.erros = [];
           this.tipos = new registro_tipos_1.RegistroTipos();
@@ -5816,10 +5893,70 @@
           const motivo = valor !== null && typeof valor === "object" ? `\xE9 uma estrutura. Concatene os seus campos, como em "o campo desta ${descricao}".` : `n\xE3o tem valor. Atribua um texto a "${descricao}" antes, ou declare o seu tipo, como em "Um ${descricao} \xE9 uma string."`;
           throw new erro_em_tempo_de_execucao_1.ErroEmTempoDeExecucao(void 0, `"${descricao}" n\xE3o pode ser concatenado: ${motivo}`, construto.linha);
         }
+        /**
+         * O texto de um valor usado em "junto com".
+         *
+         * Como no compilador original, "junto com" só junta textos: a linguagem não converte números
+         * nem sinalizadores sozinha. Valores que não são textos passam por uma rotina de conversão do
+         * programa, como "Rotina para que se converta um número para uma string:" ou
+         * "Rotina para que se atribua um número para uma string:"; sem ela, é um erro.
+         * @param valor O valor a concatenar.
+         * @param construto A expressão que produziu o valor, para as mensagens de erro.
+         * @returns O texto do valor.
+         */
+        async textoParaConcatenar(valor, construto) {
+          if (typeof valor === "string" || valor === void 0 || valor === null)
+            return this.exigirTexto(valor, construto);
+          const cabecalho = this.rotinaDeConversaoParaTexto(valor);
+          if (!cabecalho) {
+            if (typeof valor === "object")
+              return this.exigirTexto(valor, construto);
+            const descricao = this.descrever(construto);
+            const tipo = typeof valor === "number" ? "n\xFAmero" : "sinalizador";
+            throw new erro_em_tempo_de_execucao_1.ErroEmTempoDeExecucao(void 0, `"${descricao}" \xE9 ${this.artigoIndefinido(tipo)} ${tipo} e n\xE3o pode ser concatenado: "junto com" s\xF3 junta textos. Converta antes, como em "Converta ${construto instanceof referencia_contexto_1.ReferenciaContexto ? "o " + descricao : "o valor"} para uma string denominada texto.", ou crie a rotina "Rotina para que se converta ${this.artigoIndefinido(tipo)} ${tipo} para uma string:".`, construto.linha);
+          }
+          const [origem, destino] = cabecalho.parametros;
+          const saida = { nome: destino.nome, valor: "" };
+          await this.executarCorpoDaRotina(cabecalho, {
+            [origem.nome]: { nome: origem.nome, valor: this.clonarValor(valor) },
+            [destino.nome]: saida
+          }, construto.linha);
+          return this.exigirTexto(saida.valor, construto);
+        }
+        /**
+         * Procura, entre as rotinas do programa, uma que converta o valor para texto:
+         * "converta um X para uma string" ou "atribua um X para uma string", em que X aceita o valor.
+         * @param valor O valor a converter.
+         * @returns O cabeçalho da rotina, ou `undefined` se não houver uma.
+         */
+        rotinaDeConversaoParaTexto(valor) {
+          for (const rotina of this.rotinasDoPrograma) {
+            if (rotina.eFuncao)
+              continue;
+            for (const cabecalho of rotina.cabecalhos) {
+              const [verbo, origem, preposicao, destino] = cabecalho.unidades;
+              if (cabecalho.unidades.length !== 4 || verbo.tipo !== "palavra" || !["converta", "atribua"].includes(verbo.lexema.toLowerCase()))
+                continue;
+              if (preposicao.tipo !== "palavra" || !["para", "em"].includes(preposicao.lexema.toLowerCase()))
+                continue;
+              if (origem.tipo !== "parametro" || destino.tipo !== "parametro")
+                continue;
+              const raizDestino = this.tipos.raiz(this.tipos.resolverPorPrefixo(destino.parametro.tipo)?.nome ?? "")?.nome;
+              if (!["string", "texto"].includes(raizDestino ?? ""))
+                continue;
+              const raizOrigem = this.tipos.raiz(this.tipos.resolverPorPrefixo(origem.parametro.tipo)?.nome ?? "")?.nome;
+              if (raizOrigem === void 0 || ["string", "texto"].includes(raizOrigem))
+                continue;
+              if (this.compativel(valor, origem.parametro.tipo))
+                return cabecalho;
+            }
+          }
+          return void 0;
+        }
         async visitarExpressaoBinario(expressao) {
           if (expressao.operador === "junto com") {
-            const esquerda2 = this.exigirTexto(await this.avaliar(expressao.esquerda), expressao.esquerda);
-            const direita2 = this.exigirTexto(await this.avaliar(expressao.direita), expressao.direita);
+            const esquerda2 = await this.textoParaConcatenar(await this.avaliar(expressao.esquerda), expressao.esquerda);
+            const direita2 = await this.textoParaConcatenar(await this.avaliar(expressao.direita), expressao.direita);
             return esquerda2 + direita2;
           }
           const esquerda = this.exigirNumero(await this.avaliar(expressao.esquerda), expressao.esquerda, expressao.operador);
@@ -7037,6 +7174,16 @@
           for (let i = 0; i < cabecalho.parametros.length; i++) {
             contexto2[cabecalho.parametros[i].nome] = await this.vincularArgumento(candidato.argumentos[i], cabecalho.parametros[i].nome, cabecalho.parametros[i].tipo);
           }
+          return await this.executarCorpoDaRotina(cabecalho, contexto2, linha);
+        }
+        /**
+         * Executa o corpo da rotina de um cabeçalho, com os parâmetros já vinculados.
+         * @param cabecalho O cabeçalho da rotina.
+         * @param contexto Os conceitos dos parâmetros, pelos seus nomes.
+         * @param linha A linha da chamada, para os erros.
+         * @returns A decisão, em funções; `null` em rotinas.
+         */
+        async executarCorpoDaRotina(cabecalho, contexto2, linha) {
           if (this.chamadasAninhadas >= this.limiteChamadasAninhadas) {
             throw new erro_em_tempo_de_execucao_1.ErroEmTempoDeExecucao(void 0, `Limite de ${this.limiteChamadasAninhadas} chamadas aninhadas atingido. Verifique se a rotina "${cabecalho.texto}" chama a si mesma sem parar.`, linha);
           }
@@ -7344,8 +7491,22 @@
             }
           }
         }
+        /**
+         * Como no compilador original, a rotina principal ("Rotina para que se execute o programa:")
+         * é executada automaticamente, depois das declarações de alto nível.
+         * @param declaracoes As declarações de alto nível.
+         * @returns As declarações, seguidas da chamada à rotina principal, se houver uma.
+         */
+        comChamadaPrincipal(declaracoes) {
+          const principal = declaracoes.find((declaracao) => declaracao instanceof rotina_1.DefinicaoRotina && declaracao.ePrincipal);
+          if (!principal)
+            return declaracoes;
+          const cabecalho = principal.cabecalhos.find((cabecalho2) => cabecalho2.unidades.every((unidade) => unidade.tipo === "palavra")) ?? principal.cabecalhos[0];
+          return [...declaracoes, new chamada_1.Chamada(principal.linha, [{ cabecalho, argumentos: [] }])];
+        }
         async interpretar(declaracoes) {
           this.erros = [];
+          this.rotinasDoPrograma = declaracoes.filter((declaracao) => declaracao instanceof rotina_1.DefinicaoRotina);
           this.repeticoesExecutadas = 0;
           this.chamadasAninhadas = 0;
           for (const declaracao of declaracoes) {
@@ -7365,7 +7526,7 @@
               this.definirListasSeForItem(declaracao.nome);
           }
           const escopoExecucao = {
-            declaracoes,
+            declaracoes: this.comChamadaPrincipal(declaracoes),
             declaracaoAtual: 0,
             espacoVariaveis: new espaco_variaveis_1.EspacoVariaveis(),
             contexto: {},
